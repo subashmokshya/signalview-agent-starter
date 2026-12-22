@@ -1,0 +1,4 @@
+requests
+pynacl
+# only for --live:
+# hyperliquid-python-sdk

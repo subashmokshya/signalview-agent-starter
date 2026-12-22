@@ -1,0 +1,6 @@
+paper_book.json
+live_state.json
+.env
+__pycache__/
+*.pyc
+.venv/
