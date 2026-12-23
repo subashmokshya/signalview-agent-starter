@@ -99,7 +99,7 @@ The same data is available as an MCP server with no install:
 claude mcp add --transport http signalview https://www.signalview.xyz/mcp
 ```
 
-See [signalview-mcp](https://github.com/subashmokshya/signalview-mcp) and the [agent API docs](https://www.signalview.xyz/agent-api.md).
+See [signalview-mcp](https://github.com/subashmokshya/signalview-mcp) and the [agent API docs](https://www.signalview.xyz/agent-api.md). A walk-through of this bot is at [Python Hyperliquid Trading Bot That Follows Signed Signals](https://www.signalview.xyz/blog/python-hyperliquid-signal-bot), and the plain REST API (no key) is described in [Hyperliquid Trading Signals API](https://www.signalview.xyz/blog/hyperliquid-trading-signals-api).
 
 ## Tests
 
