@@ -10,6 +10,8 @@ import time
 import signalview
 from brokers import HyperliquidBroker, PaperBroker
 
+signalview.CLIENT = "agent"
+
 
 def step(broker, markets, style, usd, pubkey=None):
     """One pass over the watch list. Returns what it did, as lines of text."""

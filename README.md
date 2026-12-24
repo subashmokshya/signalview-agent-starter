@@ -32,7 +32,8 @@ The whole loop is `step()` in [`agent.py`](agent.py), about 20 lines. Change it 
 | `agent.py` | The loop and the command line |
 | `signalview.py` | Read a call, the feed and the track record; verify a signature |
 | `brokers.py` | `PaperBroker` (a local pretend account) and `HyperliquidBroker` (real orders) |
-| `tests/test_offline.py` | Tests that run without the network |
+| `adapters/` | Drop-in versions for other bot frameworks (below) |
+| `tests/` | Tests that run without the network |
 
 ## Options
 
@@ -91,6 +92,23 @@ python agent.py --live --usd 20
 
 **Builder fee.** Live orders carry Signalview's builder code, which adds 0.1% per fill on top of Hyperliquid's fee and is how this project is funded. It only applies after you approve the builder address `0x7c7f5Fab1e78a08274a2f2a36C4E7dD3557C9cfa` in your Hyperliquid account; without approval the order is placed with no builder fee. To switch it off, use `HyperliquidBroker(builder=False)`.
 
+## Adapters for other bot frameworks
+
+Already running a bot? Each adapter is one file (or folder) that reads the same signed calls, refuses any call whose signature does not check out, acts only on `actionable` calls, reads each market at most once every 3 minutes, and does nothing if Signalview cannot be reached. All default to the `swing` (4h) stream. Check its live record first (`signalview.track_record(style="swing")`, losses included) and decide for yourself.
+
+| Framework | Folder | What it is |
+|---|---|---|
+| [Freqtrade](https://github.com/freqtrade/freqtrade) | [`adapters/freqtrade`](adapters/freqtrade) | `IStrategy` with the call's stop and target; backtests replay the signed ledger |
+| [Jesse](https://github.com/jesse-ai/jesse) | [`adapters/jesse`](adapters/jesse) | `Strategy` with `should_long/should_short`, stop and target from the call |
+| [Hummingbot](https://github.com/hummingbot/hummingbot) | [`adapters/hummingbot`](adapters/hummingbot) | V2 directional controller; the call becomes the signal and the triple barrier |
+| [Senpi](https://github.com/Senpi-ai/senpi-skills) | [`adapters/senpi`](adapters/senpi) | Strategy package with `scan(inputs, ctx)` |
+| [OctoBot](https://github.com/Drakkar-Software/OctoBot) | [`adapters/octobot`](adapters/octobot) | Relay to OctoBot's TradingView-signals webhook |
+| Any webhook | [`adapters/webhook`](adapters/webhook) | POSTs verified calls as JSON in a shape you choose (TradersPost, 3Commas-style receivers) |
+
+Past record only, not a forecast; paper-trade first. Each adapter carries its own copy of the verify code so it works as a single file; `python adapters/sync_vendor.py` keeps the copies identical.
+
+Requests identify themselves as signalview-starter so we can count usage; no personal data is sent.
+
 ## Use it from an LLM agent instead
 
 The same data is available as an MCP server with no install:
@@ -104,8 +122,10 @@ See [signalview-mcp](https://github.com/subashmokshya/signalview-mcp) and the [a
 ## Tests
 
 ```bash
-python -m unittest discover tests
+python -m pytest -q        # or: python -m unittest discover tests
 ```
+
+The adapter tests stub each framework, so none needs to be installed.
 
 ## License
 

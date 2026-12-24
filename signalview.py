@@ -9,11 +9,18 @@ import requests
 from nacl.signing import VerifyKey
 
 BASE = "https://www.signalview.xyz/api/signals"
+VERSION = "0.2"  # the one version constant; adapters/sync_vendor.py copies it into the adapters
+CLIENT = "python"  # who is calling: agent.py sets "agent", each adapter its own name
 STYLES = {"flash": "15m", "scalp": "1h", "swing": "4h", "position": "1d", "macro": "3d"}
 
 
+def user_agent(client=None):
+    """Requests identify themselves so Signalview can count usage; no personal data is sent."""
+    return f"signalview-starter/{VERSION} ({client or CLIENT})"
+
+
 def _get(op, **params):
-    r = requests.get(BASE, params={"op": op, **params}, timeout=30)
+    r = requests.get(BASE, params={"op": op, **params}, headers={"User-Agent": user_agent()}, timeout=30)
     r.raise_for_status()
     return r.json()
 

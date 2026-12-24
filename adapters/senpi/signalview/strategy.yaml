@@ -1,0 +1,38 @@
+# Signalview follower — trades Signalview's ed25519-signed long/short calls for
+# Hyperliquid perps. A single-instance PACKAGE: this manifest + main/runtime.yaml + scanners/.
+schema_version: 1
+
+id: signalview
+version: "0.2.0"
+catalog:
+  name: "Signalview Follower"
+  emoji: "📡"
+  tagline: "Follows Signalview's signed 4h (swing) long/short calls on a small basket, entering only while a call is fresh and its signature checks out."
+  belief_plain: "Signalview publishes a long, short or flat call for each market every few hours, signed so nobody can change it afterwards. This strategy takes the fresh ones on BTC, ETH and SOL. Its published record, losses included, is at signalview.xyz; check it first. Past record only, not a forecast."
+  thesis: "Outsource the entry decision to a public, signed and hash-chained call stream whose whole live record (losses included) can be checked at signalview.xyz before trusting it. Enter only inside the call's one-bar window; exits are approximated by the DSL."
+  group: signal_feed
+  archetype: trend_following
+  sub_style: signal_feed
+  asset_classes: [btc_eth, major_alts]
+  asset_scope: basket
+  direction: long_short
+  risk_level: moderate
+  tier: starter
+  time_horizon: swing
+  leverage_max: 3
+  leverage_ceiling: 3  # maxLeverage in main/runtime.yaml inputs; scan.py clamps every signal to it
+  max_slots: 2
+  assets: ["BTC", "ETH", "SOL"]
+  tags: [btc, eth, sol, multi-asset, external-signal, signalview, signed-calls]
+
+requires:
+  runtime: ">=3.0.0"
+
+defaults:
+  auth_token_env: SENPI_AUTH_TOKEN
+
+instances:
+  - name: main
+    runtime: main/runtime.yaml
+    wallet_env: SIGNALVIEW_WALLET
+    funding_share: 1.0
